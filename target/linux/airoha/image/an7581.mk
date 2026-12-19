@@ -56,8 +56,8 @@ define Device/airoha_an7581-evb-multievb
   $(call Device/FitImageLzma)
   DEVICE_VENDOR := Airoha
   DEVICE_MODEL := AN7581 Evaluation Board (Multi-evb)
-  DEVICE_PACKAGES := kmod-leds-pwm kmod-pwm-airoha kmod-input-gpio-keys-polled airoha-en7581-npu-firmware \
-    kmod-mt7992-firmware airoha-en7581-mt7996-npu-firmware kmod-mt7996-firmware wpad-openssl \
+  DEVICE_PACKAGES := kmod-leds-pwm kmod-pwm-airoha kmod-input-gpio-keys-polled \
+    kmod-mt7992-firmware airoha-npu-firmware kmod-mt7996-firmware wpad-openssl \
     kmod-sound-soc-an7581-wm8960
   DEVICE_DTS := an7581-evb-multievb
   DEVICE_DTS_OVERLAY := an7581-evb an7581-evb-emmc-eagle an7581-evb-emmc-kite
@@ -86,7 +86,7 @@ define Device/gemtek_w1700k-ubi
   DEVICE_COMPAT_MESSAGE := Partition table has been changed to cooperate \
        with the vendor bootloader with regard to the BMT/BBT partition at \
        the end of flash. A reinstall including corrected chainloader is needed.
-  DEVICE_PACKAGES := airoha-en7581-mt7996-npu-firmware fitblk \
+  DEVICE_PACKAGES := airoha-npu-firmware fitblk \
 		    kmod-hwmon-nct7802 kmod-mt7996-firmware wpad-openssl \
 		    rtl826x-firmware rtl8261c-firmware
   UBINIZE_OPTS := -E 5
@@ -114,7 +114,7 @@ define Device/gemtek_xr1710g-ubi
   DEVICE_ALT0_MODEL := XR1710G
   DEVICE_ALT0_VARIANT := (UBI)
   DEVICE_DTS := an7581-gemtek_xr1710g-ubi
-  DEVICE_PACKAGES := airoha-en7581-mt7996-npu-firmware fitblk \
+  DEVICE_PACKAGES := airoha-npu-firmware fitblk \
 		    kmod-hwmon-nct7802 kmod-mt7996-firmware wpad-basic-mbedtls \
 		    rtl826x-firmware
   UBINIZE_OPTS := -E 5
@@ -142,7 +142,7 @@ define Device/nokia_valyrian
   DEVICE_PACKAGES := kmod-spi-gpio kmod-gpio-nxp-74hc164 kmod-leds-gpio \
     kmod-i2c-gpio kmod-iio-richtek-rtq6056 \
     kmod-sfp aeonsemi-as21xxx-firmware \
-    kmod-mt7996-firmware airoha-en7581-mt7996-npu-firmware \
+    kmod-mt7996-firmware airoha-npu-firmware \
     kmod-usb3 automount
   ARTIFACT/preloader.bin := an7581-preloader nokia_valyrian
   ARTIFACT/bl31-uboot.fip := an7581-bl31-uboot nokia_valyrian
@@ -245,7 +245,7 @@ define Device/gemtek_xg2010g
   IMAGE/sysupgrade.itb := append-kernel | \
 	fit gzip $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb external-static-with-rootfs | \
 	append-metadata
-  DEVICE_PACKAGES := fitblk nand-utils ubi-utils luci airoha-en7581-npu-firmware airoha-en8811h-firmware kmod-phy-airoha-en8811h kmod-phy-realtek rtl826x-firmware airoha-npu-firmware airoha-common airoha-omcid \
+  DEVICE_PACKAGES := fitblk nand-utils ubi-utils luci airoha-en8811h-firmware kmod-phy-airoha-en8811h kmod-phy-realtek rtl826x-firmware airoha-npu-firmware airoha-common airoha-omcid \
 	airoha-oamd airoha-soc-ctl kmod-airoha-npu kmod-airoha-ifc-qos \
 	kmod-airoha-ppe-ext kmod-airoha-dpi kmod-airoha-eip93 kmod-airoha-wfo \
 	kmod-airoha-bosa kmod-airoha-pon-phy kmod-airoha-xpon kmod-airoha-en7572 \
