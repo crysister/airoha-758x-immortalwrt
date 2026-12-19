@@ -1,9 +1,17 @@
 diff --git a/root/usr/share/firewall4/templates/ruleset.uc b/root/usr/share/firewall4/templates/ruleset.uc
-index cb52e15..935d70d 100644
+index cb52e15..0b8c9f4 100644
 --- a/root/usr/share/firewall4/templates/ruleset.uc
 +++ b/root/usr/share/firewall4/templates/ruleset.uc
-@@ -511,6 +511,17 @@ table bridge fw4 {
+@@ -510,8 +510,25 @@ table bridge fw4 {
+ {% endif %}
+ 	}
  
++	chain prerouting {
++		type filter hook prerouting priority -300; policy accept;
++		ether type 0x8864 ct zone set 1;
++		ether type 0x88a8 ct zone set 2;
++	}
++
  	chain forward {
  		type filter hook forward priority filter; policy accept;
 +		meta pkttype { broadcast, multicast } return;
@@ -21,7 +29,7 @@ index cb52e15..935d70d 100644
  	}
  }
 diff --git a/root/usr/share/ucode/fw4.uc b/root/usr/share/ucode/fw4.uc
-index 8995ea7..892ad34 100644
+index 8995ea7..c47d812 100644
 --- a/root/usr/share/ucode/fw4.uc
 +++ b/root/usr/share/ucode/fw4.uc
 @@ -614,15 +614,21 @@ return {
@@ -35,7 +43,7 @@ index 8995ea7..892ad34 100644
 +			while ((entry = dir.read()) != null) {
 +				if (!fs.access(`/sys/class/net/${entry}/brport`))
 +					continue;
-+				/* Skip dedicated passthrough bridges like br-iptv; allow LAN and Wi-Fi AP ports. */
++				/* Skip dedicated passthrough bridges like br-iptv; allow LAN, Wi-Fi AP, and PON ports. */
 +				let br_link = fs.readlink(`/sys/class/net/${entry}/brport/bridge`) || "";
 +				if (match(br_link, /(^|\/)br-iptv$/))
 +					continue;
@@ -47,7 +55,7 @@ index 8995ea7..892ad34 100644
  		}
  
 -		return sort(uniq(bridge_devs));
-+		return filter(sort(uniq(bridge_devs)), dev => !is_l3_tun_device(dev) && !match(dev, /^pon[0-9]/));
++		return filter(sort(uniq(bridge_devs)), dev => !is_l3_tun_device(dev));
  	},
  
  	read_state: function() {
