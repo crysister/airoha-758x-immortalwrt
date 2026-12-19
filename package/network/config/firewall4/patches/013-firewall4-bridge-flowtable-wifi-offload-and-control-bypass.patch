@@ -1,0 +1,53 @@
+diff --git a/root/usr/share/firewall4/templates/ruleset.uc b/root/usr/share/firewall4/templates/ruleset.uc
+index cb52e15..935d70d 100644
+--- a/root/usr/share/firewall4/templates/ruleset.uc
++++ b/root/usr/share/firewall4/templates/ruleset.uc
+@@ -511,6 +511,17 @@ table bridge fw4 {
+ 
+ 	chain forward {
+ 		type filter hook forward priority filter; policy accept;
++		meta pkttype { broadcast, multicast } return;
++		meta l4proto != { tcp, udp } return;
++		ip daddr 224.0.0.0/4 return;
++		ip6 daddr ff00::/8 return;
++		ip6 saddr fe80::/10 return;
++		ip6 daddr fe80::/10 return;
++		ct state != established return;
++		tcp dport { 53, 853 } return;
++		tcp sport { 53, 853 } return;
++		udp dport { 53, 319, 320, 853, 1900, 3702, 5353 } return;
++		udp sport { 53, 319, 320, 853, 1900, 3702, 5353 } return;
+ 		meta l4proto { tcp, udp } flow offload @fb;
+ 	}
+ }
+diff --git a/root/usr/share/ucode/fw4.uc b/root/usr/share/ucode/fw4.uc
+index 8995ea7..892ad34 100644
+--- a/root/usr/share/ucode/fw4.uc
++++ b/root/usr/share/ucode/fw4.uc
+@@ -614,15 +614,21 @@ return {
+ 		let entry;
+ 
+ 		if (dir) {
+-			while ((entry = dir.read()) != null)
+-				if (fs.access(`/sys/class/net/${entry}/brport`))
+-					push(bridge_devs,
+-						...resolve_lower_devices(devstatus, entry));
++			while ((entry = dir.read()) != null) {
++				if (!fs.access(`/sys/class/net/${entry}/brport`))
++					continue;
++				/* Skip dedicated passthrough bridges like br-iptv; allow LAN and Wi-Fi AP ports. */
++				let br_link = fs.readlink(`/sys/class/net/${entry}/brport/bridge`) || "";
++				if (match(br_link, /(^|\/)br-iptv$/))
++					continue;
++				push(bridge_devs,
++					...resolve_lower_devices(devstatus, entry));
++			}
+ 
+ 			dir.close();
+ 		}
+ 
+-		return sort(uniq(bridge_devs));
++		return filter(sort(uniq(bridge_devs)), dev => !is_l3_tun_device(dev) && !match(dev, /^pon[0-9]/));
+ 	},
+ 
+ 	read_state: function() {

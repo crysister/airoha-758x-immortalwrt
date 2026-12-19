@@ -226,3 +226,38 @@ define Device/quantum_q1000k-ubi
   SOC := an7581
 endef
 TARGET_DEVICES += quantum_q1000k-ubi
+
+define Device/gemtek_xg2010g
+  DEVICE_VENDOR := Gemtek
+  DEVICE_MODEL := XG2010G
+  DEVICE_DTS := an7581-gemtek-xg2010g
+  KERNEL_LOADADDR := 0x8a000000
+  BLOCKSIZE := 128k
+  PAGESIZE := 2048
+  UBOOTENV_IN_UBI := 1
+  KERNEL_IN_UBI := 1
+  UBINIZE_OPTS := -E 5
+  KERNEL := kernel-bin | libdeflate-gzip
+  KERNEL_INITRAMFS := kernel-bin | lzma | \
+	fit lzma $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb with-initrd | pad-to 128k
+  KERNEL_INITRAMFS_SUFFIX := -recovery.itb
+  IMAGES := sysupgrade.itb
+  IMAGE/sysupgrade.itb := append-kernel | \
+	fit gzip $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb external-static-with-rootfs | \
+	append-metadata
+  DEVICE_PACKAGES := fitblk nand-utils ubi-utils luci airoha-en7581-npu-firmware airoha-en8811h-firmware kmod-phy-airoha-en8811h kmod-phy-realtek rtl826x-firmware airoha-npu-firmware airoha-common airoha-omcid \
+	airoha-oamd airoha-soc-ctl kmod-airoha-npu kmod-airoha-ifc-qos \
+	kmod-airoha-ppe-ext kmod-airoha-dpi kmod-airoha-eip93 kmod-airoha-wfo \
+	kmod-airoha-bosa kmod-airoha-pon-phy kmod-airoha-xpon kmod-airoha-en7572 \
+	luci-app-airoha-pon luci-app-airoha-npu luci-app-airoha-qos-v2 \
+	luci-app-airoha-iptv-v2 luci-app-airoha-multiwan luci-app-airoha-fttr \
+	luci-app-airoha-status-temp luci-app-airoha-client-stats \
+	luci-app-airoha-pon-bridge airoha-iptv-msd airoha-iptv-m2u-joiner \
+	airoha-mwan-tcn
+endef
+TARGET_DEVICES += gemtek_xg2010g
+
+# H3C HM2004-DU FTTR carrier target scaffolding lives in:
+# - an7581/base-files/etc/board.d/{01_leds,02_network}
+# - an7581/base-files/lib/upgrade/platform.sh
+# Enable optional feed `fttr` in feeds.conf when adding an7581-h3c-hm2004-du.dts.

@@ -1,0 +1,28 @@
+diff --git a/root/usr/share/ucode/fw4.uc b/root/usr/share/ucode/fw4.uc
+index a5ed98e..4718023 100644
+--- a/root/usr/share/ucode/fw4.uc
++++ b/root/usr/share/ucode/fw4.uc
+@@ -495,6 +495,23 @@ function resolve_lower_devices(devstatus, devname, use_prefix) {
+ 
+ 			break;
+ 
++		case 'ethernet':
++		case 'macvlan':
++		case null:
++			/* A macvlan forwards through the device below it, which is
++			   what a flow leaving through the macvlan ends at, while the
++			   macvlan itself still carries the software path.  Unmanaged
++			   macvlans lack DEVTYPE in uevent, so devtype can be null. */
++			push(devs, ...resolve_offload_port(devname, use_prefix));
++
++			let lower;
++
++			while ((lower = dir.read()) != null)
++				if (index(lower, "lower_") === 0)
++					push(devs, ...resolve_lower_devices(devstatus, substr(lower, 6), use_prefix));
++
++			break;
++
+ 		default:
+ 			push(devs, ...resolve_offload_port(devname, use_prefix));
+ 

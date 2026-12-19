@@ -1,0 +1,34 @@
+diff --git a/root/usr/share/ucode/fw4.uc b/root/usr/share/ucode/fw4.uc
+index 8561c7c..8995ea7 100644
+--- a/root/usr/share/ucode/fw4.uc
++++ b/root/usr/share/ucode/fw4.uc
+@@ -474,6 +474,17 @@ function nft_json_command(...args) {
+ 	return info || [];
+ }
+ 
++function is_l3_tun_device(dev) {
++	let fd = fs.open(`/sys/class/net/${dev}/type`, "r");
++	if (!fd)
++		return false;
++
++	let dev_type = trim(fd.read("all"));
++	fd.close();
++
++	return (dev_type == "65534");
++}
++
+ function nft_try_hw_offload(devices) {
+ 	let nft_test = `
+ 		add table inet fw4-hw-offload-test;
+@@ -525,7 +536,10 @@ return {
+ 		if (!devices)
+ 			return null;
+ 
+-		devices = sort(uniq(devices));
++		devices = filter(sort(uniq(devices)), dev => !is_l3_tun_device(dev));
++
++		if (!length(devices))
++			return null;
+ 
+ 		if (!nft_try_hw_offload(devices)) {
+ 			this.warn('Hardware flow offloading unavailable, falling back to software offloading');

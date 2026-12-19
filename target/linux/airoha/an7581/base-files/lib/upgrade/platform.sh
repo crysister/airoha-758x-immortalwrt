@@ -137,6 +137,7 @@ platform_check_image() {
 	[ "$#" -gt 1 ] && return 1
 
 	case "$board" in
+	gemtek,xg2010g|\
 	gemtek,xr1710g-ubi|\
 	nokia,xg-040g-md-ubi|\
 	quantum,q1000k-ubi)
@@ -156,6 +157,7 @@ platform_do_upgrade() {
 	local board=$(board_name)
 
 	case "$board" in
+		gemtek,xg2010g|\
 		gemtek,w1700k-ubi|\
 		nokia,xg-040g-md-ubi|\
 		quantum,q1000k-ubi)

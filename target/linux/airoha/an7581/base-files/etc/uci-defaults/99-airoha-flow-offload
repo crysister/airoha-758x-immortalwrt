@@ -1,0 +1,15 @@
+#!/bin/sh
+# Enable firewall4 flow offloading (software flowtable + PPE hardware) by
+# default on AN7581 boards. Only fills in options that are not set yet, so an
+# explicit user choice (including "0") is never overridden, and it is safe to
+# run again after a keep-settings sysupgrade.
+
+[ -n "$(uci -q get firewall.@defaults[0])" ] || exit 0
+
+for opt in flow_offloading flow_offloading_hw; do
+	[ -n "$(uci -q get firewall.@defaults[0].$opt)" ] ||
+		uci -q set firewall.@defaults[0].$opt=1
+done
+
+uci -q commit firewall
+exit 0

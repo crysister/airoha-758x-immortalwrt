@@ -1,0 +1,75 @@
+diff --git a/root/usr/share/ucode/fw4.uc b/root/usr/share/ucode/fw4.uc
+index 892ad34..a5ed98e 100644
+--- a/root/usr/share/ucode/fw4.uc
++++ b/root/usr/share/ucode/fw4.uc
+@@ -480,8 +480,9 @@ function resolve_lower_devices(devstatus, devname, use_prefix) {
+ 	let devs = [];
+ 
+ 	if (dir) {
+-		let devtype = devstatus[devname]?.devtype ??
+-			match(fs.readfile(`/sys/class/net/${devname}/uevent`), /DEVTYPE=([^\n]+)/)?.[1];
++		let devtype = devstatus[devname]?.devtype ||
++			(fs.access(`/sys/class/net/${devname}/bridge`) ? 'bridge' :
++			 match(fs.readfile(`/sys/class/net/${devname}/uevent`), /DEVTYPE=([^\n]+)/)?.[1]);
+ 
+ 		switch (devtype) {
+ 		case 'vlan':
+@@ -540,6 +541,24 @@ function is_l3_tun_device(dev) {
+ 	return (dev_type == "65534");
+ }
+ 
++function is_hw_offload_unsupported_device(dev) {
++	if (match(dev, /^(dae|veth|dummy|ifb|docker|vxlan)/))
++		return true;
++
++	/* Keep wildcard prefixes (e.g. wlan0.sta*) introduced for Linux 6.17+. */
++	if (index(dev, '*') >= 0)
++		return false;
++
++	let fd = fs.open(`/sys/class/net/${dev}/type`, "r");
++	if (!fd)
++		return true;
++
++	let dev_type = trim(fd.read("all"));
++	fd.close();
++
++	return (dev_type != "1" && dev_type != "512");
++}
++
+ function nft_try_hw_offload(devices) {
+ 	let nft_test = `
+ 		add table inet fw4-hw-offload-test;
+@@ -623,17 +641,30 @@ return {
+ 						? resolve_lower_devices(devstatus, device.device, use_prefix)
+ 						: use_prefix ? [ device.device ] : []));
+ 
+-		devices = filter(sort(uniq(devices)), dev => !is_l3_tun_device(dev));
++		devices = filter(sort(uniq(devices)), dev => !is_hw_offload_unsupported_device(dev));
+ 
+ 		if (!length(devices))
+ 			return null;
+ 
+ 		// the same devices serve a hardware flowtable: the software path
+ 		// takes the flows the hardware does not
+ 		if (this.default_option("flow_offloading_hw") &&
+ 		    length(devices) && !nft_try_hw_offload(devices)) {
+-			this.warn('Hardware flow offloading unavailable, falling back to software offloading');
+-			this.state.defaults.flow_offloading_hw = false;
++			let kept = [];
++
++			for (let dev in devices) {
++				if (nft_try_hw_offload([ dev ]))
++					push(kept, dev);
++				else
++					this.warn(`Excluding unsupported device '${dev}' from hardware flowtable`);
++			}
++
++			if (!length(kept) || !nft_try_hw_offload(kept)) {
++				this.warn('Hardware flow offloading unavailable, falling back to software offloading');
++				this.state.defaults.flow_offloading_hw = false;
++			} else {
++				devices = kept;
++			}
+ 		}
+ 
+ 		return devices;
