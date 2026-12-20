@@ -249,9 +249,8 @@ define Device/gemtek_xg2010g
 	airoha-oamd airoha-soc-ctl kmod-airoha-npu kmod-airoha-ifc-qos \
 	kmod-airoha-ppe-ext kmod-airoha-dpi kmod-airoha-eip93 kmod-airoha-wfo \
 	kmod-airoha-bosa kmod-airoha-pon-phy kmod-airoha-xpon kmod-airoha-en7572 \
-	luci-app-airoha-pon luci-app-airoha-npu luci-app-airoha-qos-v2 \
-	luci-app-airoha-iptv-v2 luci-app-airoha-multiwan luci-app-airoha-fttr \
-	luci-app-airoha-status-temp luci-app-airoha-client-stats \
+	luci-lib-airoha-ui luci-app-airoha-pon luci-app-airoha-npu luci-app-airoha-qos \
+	luci-app-airoha-iptv luci-app-airoha-multiwan luci-app-airoha-fttr \
 	luci-app-airoha-pon-bridge airoha-iptv-msd airoha-iptv-m2u-joiner \
 	airoha-mwan-tcn omcproxy
 endef
