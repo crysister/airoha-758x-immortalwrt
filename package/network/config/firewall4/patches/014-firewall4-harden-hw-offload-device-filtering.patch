@@ -1,8 +1,6 @@
-diff --git a/root/usr/share/ucode/fw4.uc b/root/usr/share/ucode/fw4.uc
-index 892ad34..a5ed98e 100644
 --- a/root/usr/share/ucode/fw4.uc
 +++ b/root/usr/share/ucode/fw4.uc
-@@ -480,8 +480,9 @@ function resolve_lower_devices(devstatus, devname, use_prefix) {
+@@ -480,8 +480,9 @@
  	let devs = [];
  
  	if (dir) {
@@ -14,7 +12,7 @@ index 892ad34..a5ed98e 100644
  
  		switch (devtype) {
  		case 'vlan':
-@@ -540,6 +541,24 @@ function is_l3_tun_device(dev) {
+@@ -540,6 +541,24 @@
  	return (dev_type == "65534");
  }
  
@@ -39,7 +37,7 @@ index 892ad34..a5ed98e 100644
  function nft_try_hw_offload(devices) {
  	let nft_test = `
  		add table inet fw4-hw-offload-test;
-@@ -623,17 +641,30 @@ return {
+@@ -623,7 +642,7 @@
  						? resolve_lower_devices(devstatus, device.device, use_prefix)
  						: use_prefix ? [ device.device ] : []));
  
@@ -48,8 +46,7 @@ index 892ad34..a5ed98e 100644
  
  		if (!length(devices))
  			return null;
- 
- 		// the same devices serve a hardware flowtable: the software path
+@@ -632,8 +651,21 @@
  		// takes the flows the hardware does not
  		if (this.default_option("flow_offloading_hw") &&
  		    length(devices) && !nft_try_hw_offload(devices)) {
@@ -73,3 +70,34 @@ index 892ad34..a5ed98e 100644
  		}
  
  		return devices;
+@@ -696,7 +728,29 @@
+ 			dir.close();
+ 		}
+ 
+-		return filter(sort(uniq(bridge_devs)), dev => !is_l3_tun_device(dev));
++		bridge_devs = filter(sort(uniq(bridge_devs)),
++			dev => !is_hw_offload_unsupported_device(dev));
++
++		if (this.default_option("flow_offloading_hw") &&
++		    length(bridge_devs) && !nft_try_hw_offload(bridge_devs)) {
++			let kept = [];
++
++			for (let dev in bridge_devs) {
++				if (nft_try_hw_offload([ dev ]))
++					push(kept, dev);
++				else
++					this.warn(`Excluding unsupported device '${dev}' from bridge hardware flowtable`);
++			}
++
++			if (!length(kept) || !nft_try_hw_offload(kept)) {
++				this.warn('Bridge hardware flow offloading unavailable, skipping bridge flowtable');
++				return [];
++			}
++
++			bridge_devs = kept;
++		}
++
++		return bridge_devs;
+ 	},
+ 
+ 	read_state: function() {
