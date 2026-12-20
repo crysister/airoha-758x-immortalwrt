@@ -1,0 +1,57 @@
+From: lyq1996 <lyq123233@163.com>
+Subject: [PATCH] netfilter: flowtable: tear down flows bound to a netdevice
+
+Also tear down route type flows whose dst cache or direct xmit
+output device matches a device being unregistered or disappearing.
+
+Signed-off-by: lyq1996 <lyq123233@163.com>
+---
+ net/netfilter/nf_flow_table_core.c | 23 +++++++++++++++++++++--
+ 1 file changed, 21 insertions(+), 2 deletions(-)
+
+--- a/net/netfilter/nf_flow_table_core.c
++++ b/net/netfilter/nf_flow_table_core.c
+@@ -768,6 +768,21 @@ int nf_flow_table_init(struct nf_flowtab
+ }
+ EXPORT_SYMBOL_GPL(nf_flow_table_init);
+ 
++static bool nf_flow_tuple_uses_dev(const struct flow_offload_tuple *tuple,
++				   const struct net_device *dev)
++{
++	switch (tuple->xmit_type) {
++	case FLOW_OFFLOAD_XMIT_NEIGH:
++	case FLOW_OFFLOAD_XMIT_XFRM:
++		return tuple->dst_cache && tuple->dst_cache->dev == dev;
++	case FLOW_OFFLOAD_XMIT_DIRECT:
++		return tuple->out.ifidx == dev->ifindex ||
++		       tuple->out.hw_ifidx == dev->ifindex;
++	default:
++		return false;
++	}
++}
++
+ static void nf_flow_table_do_cleanup(struct nf_flowtable *flow_table,
+ 				     struct flow_offload *flow, void *data)
+ {
+@@ -780,7 +795,10 @@ static void nf_flow_table_do_cleanup(str
+ 
+ 	if (net_eq(nf_ct_net(flow->ct), dev_net(dev)) &&
+ 	    (flow->tuplehash[0].tuple.iifidx == dev->ifindex ||
+-	     flow->tuplehash[1].tuple.iifidx == dev->ifindex))
++	     flow->tuplehash[1].tuple.iifidx == dev->ifindex ||
++	     (flow->type == NF_FLOW_OFFLOAD_ROUTE &&
++	      (nf_flow_tuple_uses_dev(&flow->tuplehash[0].tuple, dev) ||
++	       nf_flow_tuple_uses_dev(&flow->tuplehash[1].tuple, dev)))))
+ 		flow_offload_teardown(flow);
+ }
+ 
+@@ -869,7 +887,8 @@ static int nf_flow_table_netdev_event(st
+ {
+ 	struct net_device *dev = netdev_notifier_info_to_dev(ptr);
+ 
+-	if (event != NETDEV_DOWN)
++	if (event != NETDEV_DOWN && event != NETDEV_CHANGEMTU &&
++	    (event != NETDEV_CHANGE || netif_carrier_ok(dev)))
+ 		return NOTIFY_DONE;
+ 
+ 	nf_flow_table_cleanup(dev);

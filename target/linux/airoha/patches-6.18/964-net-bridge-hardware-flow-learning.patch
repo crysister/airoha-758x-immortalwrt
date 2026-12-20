@@ -1,0 +1,74 @@
+From: lyq1996 <lyq123233@163.com>
+Subject: [PATCH] net: bridge: add br_fdb_refresh_offload() for hardware flow learning
+
+Export br_fdb_refresh_offload() so an offload driver driving hardware
+flow learning can refresh FDB used/updated timestamps of entries
+learned in hardware.
+
+Use pure RCU locking (no ASSERT_RTNL) because flowtable stats workers
+(nf_ft_offload_stats) invoke drivers outside RTNL and must never take
+rtnl_lock() (which would invert with unregister_netdevice() flushing
+the flowtable workqueues).
+
+Signed-off-by: lyq1996 <lyq123233@163.com>
+---
+ include/linux/if_bridge.h |  9 +++++++++
+ net/bridge/br_fdb.c       | 23 +++++++++++++++++++++++
+ 2 files changed, 32 insertions(+)
+
+--- a/include/linux/if_bridge.h
++++ b/include/linux/if_bridge.h
+@@ -221,6 +221,8 @@ struct net_device *br_fdb_find_port(cons
+ 				    const unsigned char *addr,
+ 				    __u16 vid);
+ void br_fdb_clear_offload(const struct net_device *dev, u16 vid);
++void br_fdb_refresh_offload(const struct net_device *dev,
++			    const unsigned char *addr, u16 vid, bool source);
+ bool br_port_flag_is_set(const struct net_device *dev, unsigned long flag);
+ u8 br_port_get_stp_state(const struct net_device *dev);
+ clock_t br_get_ageing_time(const struct net_device *br_dev);
+@@ -237,6 +239,12 @@ static inline void br_fdb_clear_offload(
+ {
+ }
+ 
++static inline void br_fdb_refresh_offload(const struct net_device *dev,
++					  const unsigned char *addr, u16 vid,
++					  bool source)
++{
++}
++
+ static inline bool
+ br_port_flag_is_set(const struct net_device *dev, unsigned long flag)
+ {
+--- a/net/bridge/br_fdb.c
++++ b/net/bridge/br_fdb.c
+@@ -260,6 +260,29 @@ struct net_device *br_fdb_find_port(cons
+ }
+ EXPORT_SYMBOL_GPL(br_fdb_find_port);
+ 
++void br_fdb_refresh_offload(const struct net_device *dev,
++			    const unsigned char *addr, u16 vid, bool source)
++{
++	const struct net_bridge_port *port;
++	struct net_bridge_fdb_entry *fdb;
++
++	rcu_read_lock();
++	if (!dev)
++		goto out;
++	port = br_port_get_rcu(dev);
++	if (port) {
++		fdb = br_fdb_find_rcu(port->br, addr, vid);
++		if (fdb && READ_ONCE(fdb->dst) == port) {
++			WRITE_ONCE(fdb->used, jiffies);
++			if (source)
++				WRITE_ONCE(fdb->updated, jiffies);
++		}
++	}
++out:
++	rcu_read_unlock();
++}
++EXPORT_SYMBOL_GPL(br_fdb_refresh_offload);
++
+ struct net_bridge_fdb_entry *br_fdb_find_rcu(struct net_bridge *br,
+ 					     const unsigned char *addr,
+ 					     __u16 vid)
