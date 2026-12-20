@@ -253,11 +253,11 @@ define Device/gemtek_xg2010g
 	luci-app-airoha-iptv-v2 luci-app-airoha-multiwan luci-app-airoha-fttr \
 	luci-app-airoha-status-temp luci-app-airoha-client-stats \
 	luci-app-airoha-pon-bridge airoha-iptv-msd airoha-iptv-m2u-joiner \
-	airoha-mwan-tcn
+	airoha-mwan-tcn omcproxy
 endef
 TARGET_DEVICES += gemtek_xg2010g
 
 # H3C HM2004-DU FTTR carrier target scaffolding lives in:
-# - an7581/base-files/etc/board.d/{01_leds,02_network}
-# - an7581/base-files/lib/upgrade/platform.sh
-# Enable optional feed `fttr` in feeds.conf when adding an7581-h3c-hm2004-du.dts.
+# - base-files/etc/board.d/03_pon_data (1 MiB factory UBI layout + pon_sn)
+# Board DTS (an7581-h3c-hm2004-du.dts), an7581/base-files entries (01_leds,
+# 02_network, platform.sh), and optional `fttr` feed remain to be wired.

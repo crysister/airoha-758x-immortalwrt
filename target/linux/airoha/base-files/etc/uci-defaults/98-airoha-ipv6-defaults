@@ -1,0 +1,71 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# Ensure clean out-of-the-box IPv6 defaults on dhcp.lan without downgrading
+# upstream odhcpd (15_odhcpd). Current ImmortalWrt odhcpd (2026.12.05) uses
+# list ra_flags (managed-config / other-config) instead of the removed legacy
+# ra_management option.
+#
+# Only modifies dhcp.lan when IPv6 is enabled and the user has not already
+# customized IPv6 server/relay settings.
+
+[ -e /proc/sys/net/ipv6 ] || exit 0
+[ "$(uci -q get dhcp.lan)" = "dhcp" ] || exit 0
+
+cur_ra="$(uci -q get dhcp.lan.ra)"
+cur_dhcpv6="$(uci -q get dhcp.lan.dhcpv6)"
+cur_ndp="$(uci -q get dhcp.lan.ndp)"
+cur_ra_flags="$(uci -q get dhcp.lan.ra_flags)"
+cur_ra_mgmt="$(uci -q get dhcp.lan.ra_management)"
+cur_ra_slaac="$(uci -q get dhcp.lan.ra_slaac)"
+cur_ra_default="$(uci -q get dhcp.lan.ra_default)"
+
+# Respect explicit user customization (e.g. relay/hybrid/disabled RA mode).
+if [ -n "$cur_ra" ] && [ "$cur_ra" != "server" ]; then
+	exit 0
+fi
+
+# Detect unmodified upstream 15_odhcpd output (ra=server, dhcpv6=disabled,
+# ndp/ra_flags/ra_default unset).
+is_stock_defaults=0
+if [ -z "$cur_ndp" ] && [ -z "$cur_ra_flags" ] && [ -z "$cur_ra_mgmt" ] && \
+   [ -z "$cur_ra_default" ]; then
+	is_stock_defaults=1
+fi
+
+commit=0
+
+if [ -z "$cur_ra" ]; then
+	uci set dhcp.lan.ra='server'
+	commit=1
+fi
+
+if [ -z "$cur_dhcpv6" ] || { [ "$cur_dhcpv6" = "disabled" ] && [ "$is_stock_defaults" -eq 1 ]; }; then
+	uci set dhcp.lan.dhcpv6='server'
+	commit=1
+fi
+
+if [ -z "$cur_ndp" ]; then
+	uci set dhcp.lan.ndp='disabled'
+	commit=1
+fi
+
+if [ -z "$cur_ra_flags" ] && [ -z "$cur_ra_mgmt" ]; then
+	uci add_list dhcp.lan.ra_flags='managed-config'
+	uci add_list dhcp.lan.ra_flags='other-config'
+	commit=1
+fi
+
+if [ -z "$cur_ra_slaac" ]; then
+	uci set dhcp.lan.ra_slaac='1'
+	commit=1
+fi
+
+if [ -z "$cur_ra_default" ]; then
+	uci set dhcp.lan.ra_default='1'
+	commit=1
+fi
+
+[ "$commit" -eq 1 ] && uci commit dhcp
+
+exit 0
