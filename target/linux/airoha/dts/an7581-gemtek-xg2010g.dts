@@ -113,6 +113,50 @@
 			gpios = <&en7581_pinctrl 42 GPIO_ACTIVE_LOW>;
 		};
 	};
+
+	thermal-zones {
+		phy-lan1-thermal {
+			polling-delay-passive = <1000>;
+			polling-delay = <2000>;
+
+			thermal-sensors = <&rtl8261n_5>;
+
+			trips {
+				rtl8261_lan1_passive: passive {
+					temperature = <95000>;
+					hysteresis = <5000>;
+					type = "passive";
+				};
+
+				rtl8261_lan1_hot: hot {
+					temperature = <110000>;
+					hysteresis = <5000>;
+					type = "hot";
+				};
+			};
+		};
+
+		phy-lan2-thermal {
+			polling-delay-passive = <1000>;
+			polling-delay = <2000>;
+
+			thermal-sensors = <&rtl8261n_8>;
+
+			trips {
+				rtl8261_lan2_passive: passive {
+					temperature = <95000>;
+					hysteresis = <5000>;
+					type = "passive";
+				};
+
+				rtl8261_lan2_hot: hot {
+					temperature = <110000>;
+					hysteresis = <5000>;
+					type = "hot";
+				};
+			};
+		};
+	};
 };
 
 &en7581_pinctrl {
@@ -122,6 +166,11 @@
 		mux {
 			function = "mdio";
 			groups = "mdio";
+		};
+
+		conf {
+			pins = "gpio2";
+			output-high;
 		};
 	};
 
@@ -380,6 +429,7 @@
 	rtl8261n_5: ethernet-phy@5 {
 		compatible = "ethernet-phy-ieee802.3-c45";
 		reg = <5>;
+		#thermal-sensor-cells = <0>;
 		reset-gpios = <&en7581_pinctrl 29 GPIO_ACTIVE_LOW>;
 		reset-assert-us = <200000>;
 		reset-deassert-us = <200000>;
@@ -390,6 +440,7 @@
 	rtl8261n_8: ethernet-phy@8 {
 		compatible = "ethernet-phy-ieee802.3-c45";
 		reg = <8>;
+		#thermal-sensor-cells = <0>;
 		reset-gpios = <&en7581_pinctrl 27 GPIO_ACTIVE_LOW>;
 		reset-assert-us = <200000>;
 		reset-deassert-us = <200000>;
