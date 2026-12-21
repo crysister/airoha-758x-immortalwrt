@@ -254,7 +254,7 @@ define Device/gemtek_xg2010g
 	luci-lib-airoha-ui luci-app-airoha-pon luci-app-airoha-npu luci-app-airoha-qos \
 	luci-app-airoha-iptv luci-app-airoha-multiwan luci-app-airoha-fttr \
 	luci-app-airoha-pon-bridge airoha-iptv-msd airoha-iptv-m2u-joiner \
-	airoha-mwan-tcn airoha-fault-logd omcproxy
+	airoha-mwan-tcn airoha-fault-logd conntrack omcproxy
 endef
 TARGET_DEVICES += gemtek_xg2010g
 
