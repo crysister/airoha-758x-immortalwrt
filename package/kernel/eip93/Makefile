@@ -20,7 +20,7 @@ define KernelPackage/eip93
 	+kmod-crypto-authenc +kmod-crypto-des +kmod-crypto-md5 \
 	+kmod-crypto-sha1 +kmod-crypto-sha256 \
 	+kmod-crypto-cbc +kmod-crypto-ecb +kmod-crypto-ctr +kmod-crypto-ghash
-  CONFLICTS:=kmod-crypto-hw-eip93
+  CONFLICTS:=kmod-crypto-hw-eip93 kmod-airoha-eip93
   KCONFIG:= \
 	CONFIG_CRYPTO_HW=y \
 	CONFIG_CRYPTO_DEV_EIP93 \
