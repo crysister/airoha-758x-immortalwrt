@@ -45,6 +45,21 @@
 			gpios = <&en7581_pinctrl 0 GPIO_ACTIVE_LOW>;
 			debounce-interval = <60>;
 		};
+
+		/* Board BBU power-source sense pins (AC mains & DC battery backup). */
+		key-ac-power {
+			label = "ac-power";
+			linux,code = <KEY_POWER2>;
+			gpios = <&en7581_pinctrl 21 GPIO_ACTIVE_LOW>;
+			debounce-interval = <60>;
+		};
+
+		key-dc-backup {
+			label = "dc-backup";
+			linux,code = <KEY_BATTERY>;
+			gpios = <&en7581_pinctrl 23 GPIO_ACTIVE_LOW>;
+			debounce-interval = <60>;
+		};
 	};
 
 	leds {
@@ -423,6 +438,28 @@
 		reset-gpios = <&en7581_pinctrl 31 GPIO_ACTIVE_LOW>;
 		reset-assert-us = <10000>;
 		reset-deassert-us = <20000>;
+
+		leds {
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			/* GPIO5 (LED0) drives the left green LED; GPIO4 (LED1) drives the right yellow/amber LED. */
+			led@0 {
+				reg = <0>;
+				color = <LED_COLOR_ID_GREEN>;
+				function = LED_FUNCTION_LAN;
+				function-enumerator = <3>;
+				default-state = "keep";
+			};
+
+			led@1 {
+				reg = <1>;
+				color = <LED_COLOR_ID_YELLOW>;
+				function = LED_FUNCTION_LAN;
+				function-enumerator = <3>;
+				default-state = "keep";
+			};
+		};
 	};
 
 	/* GPIO29 and GPIO27 are active-low resets for the two RTL8261N PHYs. */
@@ -435,6 +472,28 @@
 		reset-deassert-us = <200000>;
 		tx-polarity = <PHY_POL_INVERT>;
 		rx-polarity = <PHY_POL_INVERT>;
+
+		leds {
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			/* LED2 drives the right yellow/amber LED; LED3 drives the left green LED. */
+			led@2 {
+				reg = <2>;
+				color = <LED_COLOR_ID_YELLOW>;
+				function = LED_FUNCTION_LAN;
+				function-enumerator = <1>;
+				default-state = "keep";
+			};
+
+			led@3 {
+				reg = <3>;
+				color = <LED_COLOR_ID_GREEN>;
+				function = LED_FUNCTION_LAN;
+				function-enumerator = <1>;
+				default-state = "keep";
+			};
+		};
 	};
 
 	rtl8261n_8: ethernet-phy@8 {
@@ -446,6 +505,28 @@
 		reset-deassert-us = <200000>;
 		tx-polarity = <PHY_POL_INVERT>;
 		rx-polarity = <PHY_POL_INVERT>;
+
+		leds {
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			/* LED2 drives the right yellow/amber LED; LED3 drives the left green LED. */
+			led@2 {
+				reg = <2>;
+				color = <LED_COLOR_ID_YELLOW>;
+				function = LED_FUNCTION_LAN;
+				function-enumerator = <2>;
+				default-state = "keep";
+			};
+
+			led@3 {
+				reg = <3>;
+				color = <LED_COLOR_ID_GREEN>;
+				function = LED_FUNCTION_LAN;
+				function-enumerator = <2>;
+				default-state = "keep";
+			};
+		};
 	};
 };
 
@@ -499,5 +580,9 @@
 };
 
 &pon_phy {
+	status = "okay";
+};
+
+&dying_gasp {
 	status = "okay";
 };

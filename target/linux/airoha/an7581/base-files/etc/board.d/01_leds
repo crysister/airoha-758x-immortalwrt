@@ -30,11 +30,16 @@ gemtek,xr1710g-ubi)
 	ucidef_set_led_netdev "lan4-green" "lan4" "mt7530-0:0a:green:lan-4" "lan4" "link_1000 tx rx"
 	;;
 gemtek,xg2010g)
-	# Match the 10G/2.5G PHY LED semantics: green = link/activity,
-	# yellow = gigabit speed indicator.  GPIO42 and GPIO46 drive the
-	# LAN4 bicolor LED.
-	ucidef_set_led_netdev "lan4-yellow" "lan4" "yellow:lan-4" "lan4" "link_1000"
-	ucidef_set_led_netdev "lan4-green" "lan4" "green:lan-4" "lan4" "link tx rx"
+	# Align all 4 LAN ports (10G RTL8261BE, 2.5G EN8811H, 1G GPIO46/GPIO42):
+	# left green = solid link, right yellow = solid link + TX/RX traffic blink.
+	ucidef_set_led_netdev "lan1-green" "lan1" "mt7530-0:05:green:lan-1" "lan1" "link"
+	ucidef_set_led_netdev "lan1-yellow" "lan1" "mt7530-0:05:yellow:lan-1" "lan1" "link tx rx"
+	ucidef_set_led_netdev "lan2-green" "lan2" "mt7530-0:08:green:lan-2" "lan2" "link"
+	ucidef_set_led_netdev "lan2-yellow" "lan2" "mt7530-0:08:yellow:lan-2" "lan2" "link tx rx"
+	ucidef_set_led_netdev "lan3-green" "lan3" "mt7530-0:0f:green:lan-3" "lan3" "link"
+	ucidef_set_led_netdev "lan3-yellow" "lan3" "mt7530-0:0f:yellow:lan-3" "lan3" "link tx rx"
+	ucidef_set_led_netdev "lan4-green" "lan4" "green:lan-4" "lan4" "link"
+	ucidef_set_led_netdev "lan4-yellow" "lan4" "yellow:lan-4" "lan4" "link tx rx"
 	;;
 nokia,xg-040g-md|\
 nokia,xg-040g-md-ubi)

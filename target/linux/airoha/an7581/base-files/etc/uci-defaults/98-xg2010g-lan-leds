@@ -1,0 +1,35 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# Align all 4 Gemtek XG2010G LAN ports (10G RTL8261BE, 2.5G EN8811H, 1G GPIO):
+# left green = solid link, right yellow = solid link + TX/RX traffic blink
+# on upgrades that preserve /etc/config/system.
+
+. /lib/functions.sh
+
+board=$(board_name)
+[ "$board" = "gemtek,xg2010g" ] || exit 0
+
+set_netdev_led() {
+	local sec="$1" name="$2" sysfs="$3" dev="$4" mode="$5"
+
+	uci -q batch <<-EOF
+		set system.${sec}=led
+		set system.${sec}.name='${name}'
+		set system.${sec}.sysfs='${sysfs}'
+		set system.${sec}.trigger='netdev'
+		set system.${sec}.dev='${dev}'
+		set system.${sec}.mode='${mode}'
+	EOF
+}
+
+set_netdev_led led_lan1_green  lan1 mt7530-0:05:green:lan-1  lan1 "link"
+set_netdev_led led_lan1_yellow lan1 mt7530-0:05:yellow:lan-1 lan1 "link tx rx"
+set_netdev_led led_lan2_green  lan2 mt7530-0:08:green:lan-2  lan2 "link"
+set_netdev_led led_lan2_yellow lan2 mt7530-0:08:yellow:lan-2 lan2 "link tx rx"
+set_netdev_led led_lan3_green  lan3 mt7530-0:0f:green:lan-3  lan3 "link"
+set_netdev_led led_lan3_yellow lan3 mt7530-0:0f:yellow:lan-3 lan3 "link tx rx"
+set_netdev_led led_lan4_green  lan4 green:lan-4              lan4 "link"
+set_netdev_led led_lan4_yellow lan4 yellow:lan-4             lan4 "link tx rx"
+uci commit system
+
+exit 0

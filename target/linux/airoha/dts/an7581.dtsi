@@ -367,6 +367,23 @@
 		};
 	};
 
+	dying_gasp: dying-gasp {
+		compatible = "airoha,an7581-dying-gasp";
+		interrupts = <GIC_SPI 34 IRQ_TYPE_LEVEL_HIGH>;
+		airoha,scu = <&scuclk>;
+		status = "disabled";
+	};
+
+	efuses: efuses {
+		compatible = "airoha,an7581-efuses";
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		efuse_bank0: efuse@0 {
+			reg = <0>;
+		};
+	};
+
 	soc: soc {
 		compatible = "simple-bus";
 		#address-cells = <2>;
@@ -428,10 +445,20 @@
 
 		afe: afe@1fbe2200 {
 			compatible = "airoha,an7581-afe";
-			reg = <0x0 0x1fbe2200 0x0 0x9000>;
+			reg = <0x0 0x1fbe2200 0x0 0x9000>,
+			      <0x0 0x1fbe2f00 0x0 0x10>;
 
+			#sound-dai-cells = <0>;
+			resets = <&scuclk EN7581_I2S_RST>;
 			interrupts = <GIC_SPI 48 IRQ_TYPE_LEVEL_HIGH>;
 			status = "disabled";
+		};
+
+		tod: tod@1fbe2300 {
+			compatible = "airoha,an7581-tod";
+			reg = <0x0 0x1fbe2300 0x0 0xd4>;
+			interrupts = <GIC_SPI 78 IRQ_TYPE_LEVEL_HIGH>;
+			status = "okay";
 		};
 
 		uart4: serial@1fbf0600 {
@@ -450,7 +477,7 @@
 			reg = <0x0 0x1fbf0700 0x0 0x30>;
 			reg-io-width = <4>;
 			reg-shift = <2>;
-			interrupts = <GIC_SPI 18 IRQ_TYPE_LEVEL_HIGH>;
+			interrupts = <GIC_SPI 62 IRQ_TYPE_LEVEL_HIGH>;
 			clock-frequency = <7372800>;
 
 			status = "disabled";
@@ -579,7 +606,16 @@
 
 		pbus_csr: syscon@1fbe3400 {
 			compatible = "airoha,en7581-pbus-csr", "syscon";
-			reg = <0x0 0x1fbe3400 0x0 0xff>;
+			reg = <0x0 0x1fbe3400 0x0 0x100>;
+		};
+
+		bus_mon: bus-monitor@1fa00000 {
+			compatible = "airoha,an7581-bus-mon";
+			reg = <0x0 0x1fa00000 0x0 0x200>;
+			interrupts = <GIC_SPI 47 IRQ_TYPE_LEVEL_HIGH>;
+			airoha,pbus-csr = <&pbus_csr>;
+			airoha,scu = <&scuclk>;
+			status = "okay";
 		};
 
 		scuclk: clock-controller@1fb00000 {
@@ -596,6 +632,7 @@
 			compatible = "airoha,en7581-trng";
 			reg = <0x0 0x1faa1000 0x0 0xc04>;
 			interrupts = <GIC_SPI 35 IRQ_TYPE_LEVEL_HIGH>;
+			resets = <&scuclk EN7581_TRNG_MSTART_RST>;
 		};
 
 		usb0: usb@1fab0000 {
@@ -645,6 +682,8 @@
 		crypto@1fb70000 {
 			compatible = "inside-secure,safexcel-eip93ies";
 			reg = <0x0 0x1fb70000 0x0 0x1000>;
+			clocks = <&scuclk EN7523_CLK_CRYPTO>;
+			resets = <&scuclk EN7581_CRYPTO_RST>;
 
 			interrupts = <GIC_SPI 44 IRQ_TYPE_LEVEL_HIGH>;
 		};

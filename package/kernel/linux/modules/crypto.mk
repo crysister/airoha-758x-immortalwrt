@@ -371,6 +371,7 @@ define KernelPackage/crypto-ghash/aarch64-ce
 endef
 
 KernelPackage/crypto-ghash/qualcommax=$(KernelPackage/crypto-ghash/aarch64-ce)
+KernelPackage/crypto-ghash/airoha=$(KernelPackage/crypto-ghash/aarch64-ce)
 
 $(eval $(call KernelPackage,crypto-ghash))
 

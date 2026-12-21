@@ -247,12 +247,14 @@ define Device/gemtek_xg2010g
 	append-metadata
   DEVICE_PACKAGES := fitblk nand-utils ubi-utils luci airoha-en8811h-firmware kmod-phy-airoha-en8811h kmod-phy-realtek rtl826x-firmware airoha-npu-firmware airoha-common airoha-omcid \
 	airoha-oamd airoha-soc-ctl kmod-airoha-npu kmod-airoha-ifc-qos \
-	kmod-airoha-ppe-ext kmod-airoha-dpi kmod-airoha-eip93 kmod-airoha-wfo \
+	kmod-airoha-ppe-ext kmod-airoha-dpi kmod-airoha-wfo \
+	kmod-crypto-ghash kmod-eip93 kmod-ktls kmod-eip93-test ktls-bench \
+	sing-box-tiny momo luci-app-momo luci-i18n-momo-zh-cn \
 	kmod-airoha-bosa kmod-airoha-pon-phy kmod-airoha-xpon kmod-airoha-en7572 \
 	luci-lib-airoha-ui luci-app-airoha-pon luci-app-airoha-npu luci-app-airoha-qos \
 	luci-app-airoha-iptv luci-app-airoha-multiwan luci-app-airoha-fttr \
 	luci-app-airoha-pon-bridge airoha-iptv-msd airoha-iptv-m2u-joiner \
-	airoha-mwan-tcn omcproxy
+	airoha-mwan-tcn airoha-fault-logd omcproxy
 endef
 TARGET_DEVICES += gemtek_xg2010g
 
