@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: GPL-2.0-only
+name: Airoha Target Hygiene CI
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'target/linux/airoha/**'
+      - 'package/kernel/eip93/**'
+      - 'package/kernel/ktls/**'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'target/linux/airoha/**'
+      - 'package/kernel/eip93/**'
+      - 'package/kernel/ktls/**'
+
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enforce Zero Binary Assets in target/linux/airoha
+        run: |
+          BAD=$(find target/linux/airoha -type f \( -name "*.bin" -o -name "*.elf" -o -name "*.fw" -o -name "*.o" -o -name "*.ko" \))
+          if [ -n "$BAD" ]; then
+            echo "Binary assets forbidden in target/linux/airoha: $BAD" >&2
+            exit 1
+          fi
+
+      - name: Enforce Zero Legacy Closed NPU Package References
+        run: |
+          if grep -rn -E "airoha-en7581-npu-firmware|airoha-en7581-mt7996-npu-firmware|A60993" target/linux/airoha/an7581/ target/linux/airoha/image/; then
+            echo "Legacy closed firmware reference detected!" >&2
+            exit 1
+          fi

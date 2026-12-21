@@ -248,7 +248,7 @@ define Device/gemtek_xg2010g
   DEVICE_PACKAGES := fitblk nand-utils ubi-utils luci airoha-en8811h-firmware kmod-phy-airoha-en8811h kmod-phy-realtek rtl826x-firmware airoha-npu-firmware airoha-common airoha-omcid \
 	airoha-oamd airoha-soc-ctl kmod-airoha-npu kmod-airoha-ifc-qos \
 	kmod-airoha-ppe-ext kmod-airoha-dpi kmod-airoha-wfo \
-	kmod-crypto-ghash kmod-eip93 kmod-ktls kmod-eip93-test ktls-bench \
+	kmod-crypto-ghash kmod-eip93 kmod-ktls \
 	sing-box-tiny momo luci-app-momo luci-i18n-momo-zh-cn \
 	kmod-airoha-bosa kmod-airoha-pon-phy kmod-airoha-xpon kmod-airoha-en7572 \
 	luci-lib-airoha-ui luci-app-airoha-pon luci-app-airoha-npu luci-app-airoha-qos \
