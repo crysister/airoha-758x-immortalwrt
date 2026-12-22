@@ -186,6 +186,8 @@ load_led() {
 }
 
 turnoff() {
+	[ -x /usr/libexec/led-trigger/airoha-breathing-reset ] && \
+		/usr/libexec/led-trigger/airoha-breathing-reset
 	for led in /sys/class/leds/*; do
 		[ -e "$led/brightness" ] || continue
 		echo 0 > "$led/brightness"
@@ -200,6 +202,8 @@ turnon() {
 }
 
 blink() {
+	[ -x /usr/libexec/led-trigger/airoha-breathing-reset ] && \
+		/usr/libexec/led-trigger/airoha-breathing-reset
 	for led in /sys/class/leds/*; do
 		[ -e "$led/brightness" ] || continue
 		echo 0 > "$led/brightness"
@@ -213,6 +217,8 @@ start() {
 		exit 0
 	}
 	[ -e /sys/class/leds/ ] && {
+		[ -x /usr/libexec/led-trigger/airoha-breathing-reset ] && \
+			/usr/libexec/led-trigger/airoha-breathing-reset "$1"
 		[ -s /var/run/led.state ] && {
 			local led trigger brightness color
 			while IFS="$(printf '\t')" read -r led trigger brightness color; do

@@ -249,7 +249,13 @@ define Device/gemtek_xg2010g
 	airoha-oamd airoha-soc-ctl kmod-airoha-npu kmod-airoha-ifc-qos \
 	kmod-airoha-ppe-ext kmod-airoha-dpi kmod-airoha-wfo \
 	kmod-crypto-ghash kmod-eip93 kmod-ktls \
-	sing-box-tiny momo luci-app-momo luci-i18n-momo-zh-cn \
+	kmod-l2tp kmod-pppol2tp kmod-pptp kmod-wireguard kmod-ipsec kmod-ipsec4 kmod-ipsec6 \
+	xl2tpd ppp-mod-pppol2tp ppp-mod-pptp wireguard-tools luci-proto-wireguard \
+	-dnsmasq dnsmasq-full luci-app-openclash \
+	kmod-airoha-en7581-fxs airoha-fxs-tools airoha-fxs-h248 airoha-fxs-sip airoha-fxs-v90d \
+	luci-app-airoha-fxs luci-i18n-airoha-fxs-zh-cn \
+	luci-theme-vantage luci-i18n-vantage-theme-zh-cn luci-app-vantage luci-i18n-vantage-zh-cn \
+	luci-theme-argon luci-i18n-argon-config-zh-cn ethtool \
 	kmod-airoha-bosa kmod-airoha-pon-phy kmod-airoha-xpon kmod-airoha-en7572 \
 	luci-lib-airoha-ui luci-app-airoha-pon luci-app-airoha-npu luci-app-airoha-qos \
 	luci-app-airoha-iptv luci-app-airoha-multiwan luci-app-airoha-fttr \
