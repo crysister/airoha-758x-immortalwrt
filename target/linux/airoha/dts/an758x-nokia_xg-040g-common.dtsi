@@ -23,6 +23,28 @@
 		device_type = "memory";
 		reg = <0x0 0x80000000 0x0 0x20000000>;
 	};
+
+	/*
+	 * The data plane lives in separate modules.  Without these nodes
+	 * kmod-airoha-ppe-ext and kmod-airoha-ifc-qos stay unbound, which drops
+	 * the IQ deadlock watchdog and the xPON DP egress resolution, and leaves
+	 * airoha_ifc_set_omci_gem() unexported for the xPON OMCI GEM bind.
+	 *
+	 * The nodes sit here with an explicit reg because both SoC dtsi files
+	 * stop before the 0x1fb50000 block and define no ppe node.  The AN7581
+	 * compatible is used on both SoCs; kmod-airoha-ppe-ext and
+	 * kmod-airoha-ifc-qos match on it alone.
+	 */
+	ppe_ext: ppe-ext {
+		compatible = "airoha,an7581-ppe";
+		reg = <0x0 0x1fb58000 0x0 0x20000>;
+		status = "okay";
+	};
+
+	ifc_qos: ifc-qos {
+		compatible = "airoha,an7581-ifc";
+		status = "okay";
+	};
 };
 
 &eth {
@@ -43,6 +65,34 @@
 
 &pon_pcs {
 	status = "okay";
+};
+
+&pon_phy {
+	status = "okay";
+};
+
+&xpon_mac {
+	pinctrl-names = "default";
+	pinctrl-0 = <&pon_pins>;
+	/* The EN7572 frontend on i2c0 window 0x50 owns the optical module. */
+	optical-front-end = <&en7572>;
+	/* GDM2 carries the PON GEM data plane on AN7581 and AN7583. */
+	data-path = <&gdm2>;
+	/* RI offset 0x3e holds the WAN MAC; the xPON netdev reads it at probe. */
+	nvmem-cells = <&macaddr_factory_3e 0>, <&pon_serial>;
+	nvmem-cell-names = "mac-address", "pon-serial";
+	status = "okay";
+};
+
+&gdm2 {
+	/*
+	 * The clean-room xPON MAC/DP owns QDMA1 and uses fport GDM2 directly.
+	 * There is no mainline GDM2 netdev; keeping this node enabled makes
+	 * airoha_eth call of_get_phy_mode() on a node with no phy-mode and
+	 * aborts the whole Ethernet probe.  The xPON netdev reads the WAN MAC
+	 * from its own nvmem-cells instead.
+	 */
+	status = "disabled";
 };
 
 &snfi {

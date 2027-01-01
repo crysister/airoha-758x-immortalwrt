@@ -44,7 +44,10 @@ define Device/nokia_xg-040g-mf-common
   PAGESIZE := 2048
   UBINIZE_OPTS := -E 5
   DEVICE_PACKAGES := kmod-phy-airoha-en8811h \
-	kmod-regulator-userspace-consumer kmod-usb-ledtrig-usbport
+	kmod-regulator-userspace-consumer kmod-usb-ledtrig-usbport \
+	kmod-airoha-en7572 kmod-airoha-xpon airoha-omcid airoha-common \
+	kmod-airoha-ifc-qos kmod-airoha-ppe-ext kmod-airoha-npu \
+	kmod-airoha-bosa kmod-airoha-pon-phy airoha-soc-ctl airoha-oamd
 endef
 
 define Device/nokia_xg-040g-mf

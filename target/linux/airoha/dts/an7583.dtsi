@@ -370,6 +370,22 @@
 			reg = <0x0 0x1fbe3400 0x0 0xff>;
 		};
 
+		bus_mon: bus-monitor@1fa00000 {
+			compatible = "airoha,an7583-bus-mon";
+			reg = <0x0 0x1fa00000 0x0 0x200>;
+			interrupts = <GIC_SPI 47 IRQ_TYPE_LEVEL_HIGH>;
+			airoha,pbus-csr = <&pbus_csr>;
+			airoha,scu = <&scuclk>;
+			status = "okay";
+		};
+
+		dying_gasp: dying-gasp {
+			compatible = "airoha,an7583-dying-gasp";
+			interrupts = <GIC_SPI 34 IRQ_TYPE_LEVEL_HIGH>;
+			airoha,scu = <&scuclk>;
+			status = "disabled";
+		};
+
 		scuclk: system-controller@1fb00000 {
 			compatible = "airoha,an7583-scu", "syscon";
 			reg = <0x0 0x1fb00000 0x0 0x970>;
@@ -733,6 +749,23 @@
 			memory-region = <&npu_binary>;
 			memory-region-names = "binary";
 
+			status = "disabled";
+		};
+
+		/* Clean-room xPON MAC node: top base 0x1fb60000, 0x8000 window. */
+		xpon_mac: ethernet@1fb60000 {
+			compatible = "airoha,an7583-xpon-mac";
+			reg = <0x0 0x1fb60000 0x0 0x8000>;
+			interrupts = <GIC_SPI 42 IRQ_TYPE_LEVEL_HIGH>,
+				     <GIC_SPI 43 IRQ_TYPE_LEVEL_HIGH>;
+			interrupt-names = "mac", "phy";
+			status = "disabled";
+		};
+
+		/* Clean-room PON PHY; enabled by a board once it replaces PCS. */
+		pon_phy: pon-phy@1faf0000 {
+			compatible = "airoha,an7583-pon-phy";
+			reg = <0x0 0x1faf0000 0x0 0x2000>;
 			status = "disabled";
 		};
 

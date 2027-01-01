@@ -8,6 +8,10 @@
 #include "an758x-nokia_xg-040g-common.dtsi"
 
 / {
+	aliases {
+		pon-calibration = &pon_calibration_storage;
+	};
+
 	gpio-keys {
 		compatible = "gpio-keys";
 
@@ -33,18 +37,23 @@
 			color = <LED_COLOR_ID_GREEN>;
 			function = LED_FUNCTION_WAN;
 			gpios = <&en7581_pinctrl 18 GPIO_ACTIVE_LOW>;
+			/* Registration maps O1-O3 to fast blink, O4 to slow blink, and O5 on. */
+			linux,default-trigger = "pon0-registration";
 		};
 
 		led-2 {
 			color = <LED_COLOR_ID_RED>;
 			function = LED_FUNCTION_WAN;
 			gpios = <&en7581_pinctrl 19 GPIO_ACTIVE_LOW>;
+			/* The pon0-los trigger drives the LOS LED. */
+			linux,default-trigger = "pon0-los";
 		};
 
 		led-3 {
 			color = <LED_COLOR_ID_GREEN>;
 			function = LED_FUNCTION_WAN_ONLINE;
 			gpios = <&en7581_pinctrl 20 GPIO_ACTIVE_LOW>;
+			linux,default-trigger = "pon0-online";
 		};
 
 		led-4 {
@@ -94,8 +103,57 @@
 	};
 };
 
+&npu {
+	/*
+	 * The mainline NPU node uses the vendor compatible "airoha,en7581-npu",
+	 * which the built-in vendor airoha-npu driver also matches.  The built-in
+	 * driver probes it first at boot and holds the device, so airoha_npu_clean.ko
+	 * never binds, its npu_probe never registers the "airoha_npu" netlink family,
+	 * and airoha-soc-ctl / LuCI lose the NPU status data.  Keep the mainline node
+	 * disabled and hand the NPU to the clean-room driver through its own node,
+	 * mirroring the XG2010G layout.
+	 */
+	status = "disabled";
+};
+
+&soc {
+	/* Clean-room OpenNPU host driver: an7581-npu is only matched by
+	 * airoha_npu_clean.ko; the mainline NPU node stays disabled.
+	 */
+	npu_clean: npu@1e800000 {
+		compatible = "airoha,an7581-npu";
+		reg = <0x0 0x1e800000 0x0 0x78000>;
+		interrupts = <GIC_SPI 125 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 103 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 109 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 113 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 117 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 134 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 135 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 136 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 137 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 118 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 119 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 120 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 121 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 122 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 123 IRQ_TYPE_LEVEL_HIGH>;
+		memory-region = <&npu_binary>;
+		memory-region-names = "binary";
+		status = "okay";
+	};
+};
+
 &en7581_pinctrl {
 	gpio-ranges = <&en7581_pinctrl 0 13 50>;
+
+	/* Select the PON mux while leaving GPIO38 under optical frontend control. */
+	pon_pins: pon-pins {
+		mux {
+			function = "pon";
+			groups = "pon_tx_disable_gpio";
+		};
+	};
 
 	mdio_pins: mdio-pins {
 		mux {
@@ -128,6 +186,24 @@
 			function = "phy4_led0";
 			pins = "gpio46";
 		};
+	};
+};
+
+&i2c0 {
+	/* The 0x50 window loads MD32 while the frontend owns runtime window 0x51. */
+	en7572: optical-front-end@50 {
+		compatible = "airoha,en7572";
+		reg = <0x50>;
+
+		/* GPIO38 is the active-high PHY_TX_POWER_DISABLE signal. */
+		tx-disable-gpios = <&en7581_pinctrl 38 GPIO_ACTIVE_HIGH>;
+
+		/* The 512 bytes after the bosa header contain per-device optical data. */
+		nvmem-cells = <&pon_calibration>;
+		nvmem-cell-names = "calibration";
+
+		/* Verified 1270/1577 nm optics only (1490 nm GPON OLT reads LOS=1). */
+		airoha,supported-modes = "xgpon", "xgspon", "epon-10g-1g", "epon-10g-10g";
 	};
 };
 
@@ -275,4 +351,8 @@
 		reg = <1>;
 		#trigger-source-cells = <0>;
 	};
+};
+
+&dying_gasp {
+	status = "okay";
 };
